@@ -12,7 +12,7 @@ class AdminSettingsScreen extends StatefulWidget {
 
 class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   String _adminName = 'Khushal Patel';
-  String _adminEmail = 'admin@pgstore.com';
+  String _adminEmail = 'khushalpatel95@gmail.com';
 
   @override
   Widget build(BuildContext context) {

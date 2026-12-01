@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/app_images.dart';
+import '../common/product_image.dart';
 import 'category_products_screen.dart';
 
 class CategoriesScreen extends StatelessWidget {
@@ -8,12 +10,12 @@ class CategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = [
-      {'title': 'Men', 'count': '128 items', 'icon': Icons.checkroom},
-      {'title': 'Women', 'count': '164 items', 'icon': Icons.girl},
-      {'title': 'Kids', 'count': '92 items', 'icon': Icons.child_care},
-      {'title': 'Footwear', 'count': '76 items', 'icon': Icons.snowshoeing},
-      {'title': 'Bottom wear', 'count': '88 items', 'icon': Icons.accessibility_new},
-      {'title': 'Bags', 'count': '54 items', 'icon': Icons.shopping_bag_outlined},
+      {'title': 'Men', 'count': '128 items', 'image': AppImages.catMen},
+      {'title': 'Women', 'count': '164 items', 'image': AppImages.catWomen},
+      {'title': 'Kids', 'count': '92 items', 'image': AppImages.catKids},
+      {'title': 'Footwear', 'count': '76 items', 'image': AppImages.catFootwear},
+      {'title': 'Bottom wear', 'count': '88 items', 'image': AppImages.catBottomwear},
+      {'title': 'Bags', 'count': '54 items', 'image': AppImages.catBags},
     ];
 
     return Scaffold(
@@ -75,7 +77,7 @@ class CategoriesScreen extends StatelessWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
-                  childAspectRatio: 0.95,
+                  childAspectRatio: 0.92,
                 ),
                 itemCount: categories.length,
                 itemBuilder: (context, index) {
@@ -99,15 +101,19 @@ class CategoriesScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 70,
-                            height: 70,
+                            width: 72,
+                            height: 72,
+                            padding: const EdgeInsets.all(2),
                             decoration: const BoxDecoration(
-                              color: Color(0xFFE2F0FD),
                               shape: BoxShape.circle,
+                              color: Color(0xFFE2F0FD),
                             ),
-                            child: Icon(cat['icon'] as IconData, size: 36, color: AppColors.primary),
+                            child: ProductImage(
+                              imageUrl: cat['image'] as String,
+                              borderRadius: BorderRadius.circular(36),
+                            ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           Text(
                             cat['title'] as String,
                             style: const TextStyle(

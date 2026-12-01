@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/app_images.dart';
+import '../common/product_image.dart';
 import 'product_detail_screen.dart';
 
 class CategoryProductsScreen extends StatelessWidget {
@@ -103,19 +105,19 @@ class CategoryProductsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              // Products Grid
+              // Products Grid with Real Photos
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
-                childAspectRatio: 0.75,
+                childAspectRatio: 0.72,
                 children: [
-                  _buildCard(context, 'Cotton T-shirt', 'Casual wear', 'Rs. 499', Icons.checkroom, false),
-                  _buildCard(context, 'Slim Fit Jeans', 'Denim', 'Rs. 999', Icons.accessibility_new, false),
-                  _buildCard(context, 'Formal Shirt', 'Office wear', 'Rs. 899', Icons.checkroom, true),
-                  _buildCard(context, 'Canvas Shoes', 'Sneakers', 'Rs. 1,199', Icons.snowshoeing, false),
+                  _buildCard(context, 'Cotton T-shirt', 'Casual wear', 'Rs. 499', AppImages.tShirt, false),
+                  _buildCard(context, 'Slim Fit Jeans', 'Denim', 'Rs. 999', AppImages.jeans, false),
+                  _buildCard(context, 'Formal Shirt', 'Office wear', 'Rs. 899', AppImages.formalShirt, true),
+                  _buildCard(context, 'Canvas Shoes', 'Sneakers', 'Rs. 1,199', AppImages.shoes, false),
                 ],
               ),
               const SizedBox(height: 24),
@@ -140,7 +142,7 @@ class CategoryProductsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCard(BuildContext context, String title, String subtitle, String price, IconData icon, bool isFav) {
+  Widget _buildCard(BuildContext context, String title, String subtitle, String price, String imageUrl, bool isFav) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -163,11 +165,10 @@ class CategoryProductsScreen extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE2F0FD),
+                    child: ProductImage(
+                      imageUrl: imageUrl,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Center(child: Icon(icon, size: 56, color: AppColors.primary)),
                   ),
                   Positioned(
                     top: 14,

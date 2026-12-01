@@ -3,6 +3,7 @@ import '../common/app_colors.dart';
 import '../common/custom_button.dart';
 import '../common/custom_text_field.dart';
 import 'login_screen.dart';
+import 'main_navigation_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -14,10 +15,10 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
   bool _obscurePassword = true;
   bool _agreedToTerms = true;
-  final TextEditingController _nameController = TextEditingController(text: 'Keval Patel');
-  final TextEditingController _emailController = TextEditingController(text: 'keval@example.com');
+  final TextEditingController _nameController = TextEditingController(text: 'Khushal Vamja');
+  final TextEditingController _emailController = TextEditingController(text: 'khushalvamja95@gmail.com');
   final TextEditingController _phoneController = TextEditingController(text: '+91 98765 43210');
-  final TextEditingController _passwordController = TextEditingController(text: '••••••••');
+  final TextEditingController _passwordController = TextEditingController(text: 'patel@801');
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +63,7 @@ class _SignupScreenState extends State<SignupScreen> {
               // Full Name
               CustomTextField(
                 label: 'Full name',
-                hintText: 'Keval Patel',
+                hintText: 'Khushal Vamja',
                 prefixIcon: Icons.person_outline,
                 controller: _nameController,
               ),
@@ -70,7 +71,7 @@ class _SignupScreenState extends State<SignupScreen> {
               // Email
               CustomTextField(
                 label: 'Email address',
-                hintText: 'keval@example.com',
+                hintText: 'khushalvamja95@gmail.com',
                 prefixIcon: Icons.mail_outline,
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -88,7 +89,7 @@ class _SignupScreenState extends State<SignupScreen> {
               // Password
               CustomTextField(
                 label: 'Password',
-                hintText: '••••••••',
+                hintText: 'patel@801',
                 prefixIcon: Icons.lock_outline,
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -138,7 +139,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             text: 'Privacy Policy',
                             style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                           ),
-                          TextSpan(text: " of PG's Clothing Store."),
+                          TextSpan(text: " of Clothing Store."),
                         ],
                       ),
                     ),
@@ -152,6 +153,10 @@ class _SignupScreenState extends State<SignupScreen> {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Account created successfully!')),
+                  );
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
                   );
                 },
               ),

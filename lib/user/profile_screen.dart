@@ -14,8 +14,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _notificationsEnabled = true;
-  String _userName = 'Keval Patel';
-  String _userEmail = 'keval@example.com';
+  String _userName = 'Khushal Vamja';
+  String _userEmail = 'khushalvamja95@gmail.com';
   String _userPhone = '+91 98765 43210';
 
   @override

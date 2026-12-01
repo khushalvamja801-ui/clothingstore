@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/store_database.dart';
 import 'admin_products_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
@@ -7,165 +8,191 @@ class AdminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Blue Banner
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 60, 24, 28),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(32),
-                  bottomRight: Radius.circular(32),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    final db = StoreDatabase();
+
+    return AnimatedBuilder(
+      animation: db,
+      builder: (context, _) {
+        final productsCount = db.products.length;
+        final ordersList = db.orders;
+        double totalSales = 0;
+        for (var o in ordersList) {
+          totalSales += o.totalAmount;
+        }
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Blue Banner
+                Container(
+                  padding: const EdgeInsets.fromLTRB(24, 60, 24, 28),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(32),
+                      bottomRight: Radius.circular(32),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Welcome back',
-                        style: TextStyle(color: Colors.white70, fontSize: 15),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome back',
+                            style: TextStyle(color: Colors.white70, fontSize: 15),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Dashboard',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Dashboard',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          shape: BoxShape.circle,
                         ),
+                        child: const Icon(Icons.person, color: Colors.white, size: 28),
                       ),
                     ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.person, color: Colors.white, size: 28),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Today at a glance
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                'Today at a glance',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // 2x2 Metric Cards Grid
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 1.3,
-                children: [
-                  _buildMetricCard(
-                    title: 'Total sales',
-                    value: 'Rs. 48,320',
-                    badge: '+12%',
-                    badgeColor: Colors.green.shade700,
-                    icon: Icons.trending_up,
-                  ),
-                  _buildMetricCard(
-                    title: 'New orders',
-                    value: '36',
-                    badge: '+5',
-                    badgeColor: Colors.green.shade700,
-                    icon: Icons.shopping_bag_outlined,
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AdminProductsScreen()),
-                      );
-                    },
-                    child: _buildMetricCard(
-                      title: 'Products',
-                      value: '128',
-                      badge: '4 low',
-                      badgeColor: Colors.orange.shade800,
-                      icon: Icons.checkroom_outlined,
-                    ),
-                  ),
-                  _buildMetricCard(
-                    title: 'Customers',
-                    value: '842',
-                    badge: '+18',
-                    badgeColor: Colors.green.shade700,
-                    icon: Icons.people_outline,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-            // Recent orders header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Recent orders',
+                const SizedBox(height: 24),
+                // Today at a glance
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Today at a glance',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textDark,
                     ),
                   ),
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      'See all',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                ),
+                const SizedBox(height: 16),
+                // 2x2 Metric Cards Grid
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 1.3,
+                    children: [
+                      _buildMetricCard(
+                        title: 'Total sales',
+                        value: 'Rs. ${totalSales.toInt()}',
+                        badge: '+12%',
+                        badgeColor: Colors.green.shade700,
+                        icon: Icons.trending_up,
                       ),
-                    ),
+                      _buildMetricCard(
+                        title: 'New orders',
+                        value: '${ordersList.length}',
+                        badge: '+5',
+                        badgeColor: Colors.green.shade700,
+                        icon: Icons.shopping_bag_outlined,
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const AdminProductsScreen()),
+                          );
+                        },
+                        child: _buildMetricCard(
+                          title: 'Products',
+                          value: '$productsCount',
+                          badge: '4 low',
+                          badgeColor: Colors.orange.shade800,
+                          icon: Icons.checkroom_outlined,
+                        ),
+                      ),
+                      _buildMetricCard(
+                        title: 'Customers',
+                        value: '842',
+                        badge: '+18',
+                        badgeColor: Colors.green.shade700,
+                        icon: Icons.people_outline,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 28),
+                // Recent orders header
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Recent orders',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        child: const Text(
+                          'See all',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Recent orders list
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: ordersList.take(3).map((order) {
+                      final initial = order.customerName.isNotEmpty ? order.customerName[0] : 'K';
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: _buildOrderRow(
+                          order.id,
+                          order.customerName,
+                          'Rs. ${order.totalAmount.toInt()}',
+                          order.status,
+                          order.status == 'Delivered'
+                              ? Colors.green.shade700
+                              : (order.status == 'Shipped' ? Colors.orange.shade800 : Colors.blue.shade700),
+                          order.status == 'Delivered'
+                              ? Colors.green.shade50
+                              : (order.status == 'Shipped' ? Colors.orange.shade50 : const Color(0xFFE2F0FD)),
+                          initial,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                const SizedBox(height: 32),
+              ],
             ),
-            const SizedBox(height: 12),
-            // Recent orders list
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                children: [
-                  _buildOrderRow('#VK20260727', 'Khushal Patel', 'Rs. 3,097', 'New', Colors.blue.shade700, const Color(0xFFE2F0FD), 'K'),
-                  const SizedBox(height: 12),
-                  _buildOrderRow('#VK20260726', 'parth gondaliya', 'Rs. 1,299', 'Packed', Colors.orange.shade800, Colors.orange.shade50, 'R'),
-                  const SizedBox(height: 12),
-                  _buildOrderRow('#PG20260725', 'om hirpara', 'Rs. 2,198', 'Shipped', Colors.green.shade700, Colors.green.shade50, 'A'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

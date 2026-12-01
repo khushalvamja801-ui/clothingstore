@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/product_image.dart';
+import '../common/store_database.dart';
 import 'admin_add_product_screen.dart';
 
 class AdminProductsScreen extends StatefulWidget {
@@ -10,118 +12,142 @@ class AdminProductsScreen extends StatefulWidget {
 }
 
 class _AdminProductsScreenState extends State<AdminProductsScreen> {
-  int _selectedFilter = 0; // 0: All 128, 1: Active 124, 2: Low stock 4
+  int _selectedFilter = 0; // 0: All, 1: Active, 2: Low stock
+  final StoreDatabase _db = StoreDatabase();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AnimatedBuilder(
+      animation: _db,
+      builder: (context, _) {
+        final allProducts = _db.products;
+        final filteredProducts = allProducts.where((p) {
+          if (_selectedFilter == 1) return p.stockQty > 5;
+          if (_selectedFilter == 2) return p.stockQty <= 5;
+          return true;
+        }).toList();
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.borderLight, width: 1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const Text(
-                    'Products',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.borderLight, width: 1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.search, size: 20, color: AppColors.textDark),
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              // Search bar
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.borderLight),
-                ),
-                child: Row(
-                  children: const [
-                    Icon(Icons.search, color: AppColors.textGrey),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Search product name or SKU',
-                          hintStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
-                          border: InputBorder.none,
+                  // Top Bar
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.borderLight, width: 1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
+                          onPressed: () => Navigator.pop(context),
                         ),
                       ),
+                      const Text(
+                        'Products',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.borderLight, width: 1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.search, size: 20, color: AppColors.textDark),
+                          onPressed: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // Search bar
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Chips filter
-              Row(
-                children: [
-                  _buildChip('All 128', 0),
-                  const SizedBox(width: 8),
-                  _buildChip('Active 124', 1),
-                  const SizedBox(width: 8),
-                  _buildChip('Low stock 4', 2),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.search, color: AppColors.textGrey),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search product name or SKU',
+                              hintStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Chips filter
+                  Row(
+                    children: [
+                      _buildChip('All ${allProducts.length}', 0),
+                      const SizedBox(width: 8),
+                      _buildChip('Active ${allProducts.where((p) => p.stockQty > 5).length}', 1),
+                      const SizedBox(width: 8),
+                      _buildChip('Low stock ${allProducts.where((p) => p.stockQty <= 5).length}', 2),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // Products list
+                  Column(
+                    children: filteredProducts.map((product) {
+                      final isLowStock = product.stockQty <= 5;
+                      final isOutOfStock = product.stockQty == 0;
+                      final stockColor = isOutOfStock
+                          ? Colors.red
+                          : (isLowStock ? Colors.orange.shade800 : Colors.green.shade700);
+                      final stockBg = isOutOfStock
+                          ? Colors.red.shade50
+                          : (isLowStock ? Colors.orange.shade50 : Colors.green.shade50);
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        child: _buildProductCard(
+                          product,
+                          '${product.stockQty} left',
+                          stockColor,
+                          stockBg,
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ],
               ),
-              const SizedBox(height: 20),
-              // Products list
-              Column(
-                children: [
-                  _buildProductCard('Cotton T-shirt', 'Men | Casual wear', 'Rs. 499', '42 left', Colors.green.shade700, Colors.green.shade50, Icons.checkroom),
-                  const SizedBox(height: 14),
-                  _buildProductCard('Floral Dress', 'Women | Party wear', 'Rs. 1,299', '8 left', Colors.orange.shade800, Colors.orange.shade50, Icons.girl),
-                  const SizedBox(height: 14),
-                  _buildProductCard('Slim Fit Jeans', 'Men | Denim', 'Rs. 999', '27 left', Colors.green.shade700, Colors.green.shade50, Icons.accessibility_new),
-                  const SizedBox(height: 14),
-                  _buildProductCard('Running Shoes', 'Footwear | Sport', 'Rs. 1,899', '0 left', Colors.red, Colors.red.shade50, Icons.sports_basketball),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.primary,
-        elevation: 0,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add, color: Colors.white, size: 28),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AdminAddProductScreen()),
-          );
-        },
-      ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: AppColors.primary,
+            elevation: 0,
+            shape: const CircleBorder(),
+            child: const Icon(Icons.add, color: Colors.white, size: 28),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminAddProductScreen()),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
@@ -155,16 +181,13 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
   }
 
   Widget _buildProductCard(
-    String title,
-    String subtitle,
-    String price,
+    Product product,
     String stock,
     Color stockColor,
     Color stockBg,
-    IconData icon,
   ) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -172,14 +195,13 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE2F0FD),
+          SizedBox(
+            width: 65,
+            height: 65,
+            child: ProductImage(
+              imageUrl: product.imageUrl,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: AppColors.primary, size: 32),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -189,12 +211,16 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: AppColors.textDark,
+                    Expanded(
+                      child: Text(
+                        product.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: AppColors.textDark,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Container(
@@ -216,15 +242,17 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
+                  product.description,
                   style: const TextStyle(color: AppColors.textGrey, fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      price,
+                      'Rs. ${product.price.toInt()}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -242,7 +270,12 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
                         const SizedBox(width: 12),
                         IconButton(
                           icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                          onPressed: () {},
+                          onPressed: () {
+                            _db.deleteProduct(product.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('${product.title} deleted!')),
+                            );
+                          },
                           constraints: const BoxConstraints(),
                           padding: const EdgeInsets.all(4),
                         ),

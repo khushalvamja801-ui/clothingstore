@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/store_database.dart';
 import 'admin_order_detail_screen.dart';
 
 class AdminOrdersScreen extends StatefulWidget {
@@ -10,114 +11,96 @@ class AdminOrdersScreen extends StatefulWidget {
 }
 
 class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
-  int _selectedTab = 0; // 0: New 12, 1: Packed, 2: Shipped, 3: Done
+  int _selectedTab = 0; // 0: New, 1: Packed, 2: Shipped, 3: Done
+  final List<String> _tabNames = ['New', 'Packed', 'Shipped', 'Done'];
+  final StoreDatabase _db = StoreDatabase();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AnimatedBuilder(
+      animation: _db,
+      builder: (context, _) {
+        final allOrders = _db.orders;
+        final selectedTabName = _tabNames[_selectedTab];
+        final filteredOrders = allOrders.where((o) => o.status == selectedTabName).toList();
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Top Bar
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.borderLight, width: 1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                      const Text(
+                        'Orders',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      const SizedBox(width: 40),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // Tabs
                   Container(
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.borderLight, width: 1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const Text(
-                    'Orders',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
+                    child: Row(
+                      children: [
+                        _buildTab('New ${allOrders.where((o) => o.status == 'New').length}', 0),
+                        _buildTab('Packed', 1),
+                        _buildTab('Shipped', 2),
+                        _buildTab('Done', 3),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 40),
+                  const SizedBox(height: 20),
+                  // Orders list
+                  filteredOrders.isEmpty
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 40),
+                            child: Text('No orders in this status', style: TextStyle(color: AppColors.textGrey, fontSize: 16)),
+                          ),
+                        )
+                      : Column(
+                          children: filteredOrders.map((order) {
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              child: _buildOrderCard(
+                                context,
+                                order: order,
+                              ),
+                            );
+                          }).toList(),
+                        ),
                 ],
               ),
-              const SizedBox(height: 20),
-              // Tabs
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.borderLight),
-                ),
-                child: Row(
-                  children: [
-                    _buildTab('New 12', 0),
-                    _buildTab('Packed', 1),
-                    _buildTab('Shipped', 2),
-                    _buildTab('Done', 3),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Orders list
-              Column(
-                children: [
-                  _buildOrderCard(
-                    context,
-                    orderId: '#VK20260727',
-                    customer: 'Keval Patel | Rajkot',
-                    details: '3 items | COD',
-                    price: 'Rs. 3,097',
-                    status: 'New',
-                    statusColor: Colors.blue.shade700,
-                    statusBg: const Color(0xFFE2F0FD),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildOrderCard(
-                    context,
-                    orderId: '#VK20260726',
-                    customer: 'Riya Shah | Ahmedabad',
-                    details: '1 item | UPI paid',
-                    price: 'Rs. 1,299',
-                    status: 'New',
-                    statusColor: Colors.blue.shade700,
-                    statusBg: const Color(0xFFE2F0FD),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildOrderCard(
-                    context,
-                    orderId: '#VK20260725',
-                    customer: 'Aman Joshi | Surat',
-                    details: '2 items | Card paid',
-                    price: 'Rs. 2,198',
-                    status: 'Packed',
-                    statusColor: Colors.orange.shade800,
-                    statusBg: Colors.orange.shade50,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildOrderCard(
-                    context,
-                    orderId: '#VK20260724',
-                    customer: 'Nidhi Mehta | Baroda',
-                    details: '1 item | UPI paid',
-                    price: 'Rs. 899',
-                    status: 'Packed',
-                    statusColor: Colors.orange.shade800,
-                    statusBg: Colors.orange.shade50,
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -153,19 +136,15 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
 
   Widget _buildOrderCard(
     BuildContext context, {
-    required String orderId,
-    required String customer,
-    required String details,
-    required String price,
-    required String status,
-    required Color statusColor,
-    required Color statusBg,
+    required OrderItem order,
   }) {
+    final itemsText = '${order.items.length} ${order.items.length == 1 ? 'item' : 'items'} | ${order.paymentMethod}';
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const AdminOrderDetailScreen()),
+          MaterialPageRoute(builder: (_) => AdminOrderDetailScreen(order: order)),
         );
       },
       child: Container(
@@ -184,7 +163,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      orderId,
+                      order.id,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -193,12 +172,12 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      customer,
+                      order.customerName,
                       style: const TextStyle(color: AppColors.textGrey, fontSize: 13),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      details,
+                      itemsText,
                       style: const TextStyle(color: AppColors.textGrey, fontSize: 13),
                     ),
                   ],
@@ -206,13 +185,17 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: statusBg,
+                    color: order.status == 'Done'
+                        ? Colors.green.shade50
+                        : (order.status == 'Shipped' ? Colors.orange.shade50 : const Color(0xFFE2F0FD)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    status,
+                    order.status,
                     style: TextStyle(
-                      color: statusColor,
+                      color: order.status == 'Done'
+                          ? Colors.green.shade700
+                          : (order.status == 'Shipped' ? Colors.orange.shade800 : Colors.blue.shade700),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -228,7 +211,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  price,
+                  'Rs. ${order.totalAmount.toInt()}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -248,7 +231,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const AdminOrderDetailScreen()),
+                        MaterialPageRoute(builder: (_) => AdminOrderDetailScreen(order: order)),
                       );
                     },
                     child: const Text('Update', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/store_database.dart';
 
 class MyOrdersScreen extends StatefulWidget {
   const MyOrdersScreen({super.key});
@@ -10,85 +11,112 @@ class MyOrdersScreen extends StatefulWidget {
 
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
   int _selectedTab = 0; // 0: Active, 1: Completed, 2: Cancelled
+  final StoreDatabase _db = StoreDatabase();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.borderLight, width: 1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const Text(
-                    'My orders',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                  const SizedBox(width: 40),
-                ],
-              ),
-            ),
-            // Tabs
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.borderLight),
-                ),
-                child: Row(
-                  children: [
-                    _buildTab('Active', 0),
-                    _buildTab('Completed', 1),
-                    _buildTab('Cancelled', 2),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                children: [
-                  if (_selectedTab == 0) ...[
-                    _buildOrderCard('#PG20260727', '27 July 2026', '3 items', 'Rs. 3,097', 'Packed', Colors.blue.shade700, const Color(0xFFE2F0FD), Icons.checkroom),
-                    const SizedBox(height: 16),
-                    _buildOrderCard('#PG20260721', '21 July 2026', '1 item', 'Rs. 1,299', 'Shipped', Colors.orange.shade800, Colors.orange.shade50, Icons.girl),
-                    const SizedBox(height: 16),
-                    _buildOrderCard('#PG20260714', '14 July 2026', '2 items', 'Rs. 2,198', 'On the way', Colors.green.shade700, Colors.green.shade50, Icons.sports_basketball),
-                  ] else ...[
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 60),
-                        child: Text('No orders found', style: TextStyle(color: AppColors.textGrey, fontSize: 16)),
+    return AnimatedBuilder(
+      animation: _db,
+      builder: (context, _) {
+        final allOrders = _db.orders;
+
+        // Filter based on tab
+        final filteredOrders = allOrders.where((o) {
+          if (_selectedTab == 0) return o.status != 'Delivered' && o.status != 'Cancelled';
+          if (_selectedTab == 1) return o.status == 'Delivered';
+          return o.status == 'Cancelled';
+        }).toList();
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.borderLight, width: 1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.textDark),
+                          onPressed: () => Navigator.pop(context),
+                        ),
                       ),
+                      const Text(
+                        'My orders',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      const SizedBox(width: 40),
+                    ],
+                  ),
+                ),
+                // Tabs
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
-                  ],
-                ],
-              ),
+                    child: Row(
+                      children: [
+                        _buildTab('Active', 0),
+                        _buildTab('Completed', 1),
+                        _buildTab('Cancelled', 2),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: filteredOrders.isEmpty
+                      ? const Center(
+                          child: Text('No orders found in this section', style: TextStyle(color: AppColors.textGrey, fontSize: 16)),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          itemCount: filteredOrders.length,
+                          itemBuilder: (context, index) {
+                            final order = filteredOrders[index];
+                            final itemsCountStr = '${order.items.length} ${order.items.length == 1 ? 'item' : 'items'}';
+                            final dateStr = '${order.orderDate.day}/${order.orderDate.month}/${order.orderDate.year}';
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              child: _buildOrderCard(
+                                order.id,
+                                dateStr,
+                                itemsCountStr,
+                                'Rs. ${order.totalAmount.toInt()}',
+                                order.status,
+                                order.status == 'Delivered'
+                                    ? Colors.green.shade700
+                                    : (order.status == 'Shipped' ? Colors.orange.shade800 : Colors.blue.shade700),
+                                order.status == 'Delivered'
+                                    ? Colors.green.shade50
+                                    : (order.status == 'Shipped' ? Colors.orange.shade50 : const Color(0xFFE2F0FD)),
+                                Icons.checkroom,
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

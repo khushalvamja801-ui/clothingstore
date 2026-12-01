@@ -16,8 +16,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
-  final TextEditingController _emailController = TextEditingController(text: 'keval@example.com');
-  final TextEditingController _passwordController = TextEditingController(text: '••••••••');
+  final TextEditingController _emailController = TextEditingController(text: 'khushalvamja95@gmail.com');
+  final TextEditingController _passwordController = TextEditingController(text: 'patel@801');
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Email
               CustomTextField(
                 label: 'Email address',
-                hintText: 'keval@example.com',
+                hintText: 'khushalvamja95@gmail.com',
                 prefixIcon: Icons.mail_outline,
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Password
               CustomTextField(
                 label: 'Password',
-                hintText: '••••••••',
+                hintText: 'patel@801',
                 prefixIcon: Icons.lock_outline,
                 controller: _passwordController,
                 obscureText: _obscurePassword,

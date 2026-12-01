@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
+import '../common/app_images.dart';
 import '../common/custom_button.dart';
 import '../common/custom_text_field.dart';
+import '../common/store_database.dart';
 
 class AdminAddProductScreen extends StatefulWidget {
   const AdminAddProductScreen({super.key});
@@ -13,6 +15,9 @@ class AdminAddProductScreen extends StatefulWidget {
 class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
   String _selectedSize = 'L';
   int _selectedColorIndex = 0;
+  final TextEditingController _nameController = TextEditingController(text: 'Premium Cotton T-shirt');
+  final TextEditingController _priceController = TextEditingController(text: '499');
+  final TextEditingController _stockController = TextEditingController(text: '42');
 
   final List<String> _sizes = ['S', 'M', 'L', 'XL', 'XXL'];
   final List<Color> _colors = [
@@ -22,6 +27,14 @@ class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
     Colors.white,
     Colors.red,
   ];
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _stockController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +118,7 @@ class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
                 label: 'Product name',
                 hintText: 'Premium Cotton T-shirt',
                 prefixIcon: Icons.checkroom_outlined,
-                controller: TextEditingController(text: 'Premium Cotton T-shirt'),
+                controller: _nameController,
               ),
               const SizedBox(height: 16),
               // Category
@@ -138,7 +151,7 @@ class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
                       label: 'Price (Rs.)',
                       hintText: '499',
                       prefixIcon: Icons.currency_rupee,
-                      controller: TextEditingController(text: '499'),
+                      controller: _priceController,
                       keyboardType: TextInputType.number,
                     ),
                   ),
@@ -148,7 +161,7 @@ class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
                       label: 'Stock qty',
                       hintText: '42',
                       prefixIcon: Icons.inventory_2_outlined,
-                      controller: TextEditingController(text: '42'),
+                      controller: _stockController,
                       keyboardType: TextInputType.number,
                     ),
                   ),
@@ -253,8 +266,24 @@ class _AdminAddProductScreenState extends State<AdminAddProductScreen> {
               CustomButton(
                 text: 'Save product',
                 onPressed: () {
+                  final title = _nameController.text.isEmpty ? 'New Fashion Item' : _nameController.text;
+                  final price = double.tryParse(_priceController.text) ?? 499.0;
+                  final stock = int.tryParse(_stockController.text) ?? 20;
+
+                  final newProduct = Product(
+                    id: 'p_${DateTime.now().millisecondsSinceEpoch}',
+                    title: title,
+                    category: 'Men',
+                    price: price,
+                    stockQty: stock,
+                    imageUrl: AppImages.tShirt,
+                    description: 'New Arrival | Premium Quality',
+                  );
+
+                  StoreDatabase().addProduct(newProduct);
+
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Product saved successfully!')),
+                    SnackBar(content: Text('$title saved successfully!')),
                   );
                   Navigator.pop(context);
                 },

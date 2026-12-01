@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import '../common/app_colors.dart';
 import '../common/custom_button.dart';
+import '../common/store_database.dart';
 import 'main_navigation_screen.dart';
 import 'my_orders_screen.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
-  const OrderSuccessScreen({super.key});
+  final OrderItem? order;
+  const OrderSuccessScreen({super.key, this.order});
 
   @override
   Widget build(BuildContext context) {
+    final orderId = order?.id ?? '#VK20260727';
+    final amountPaid = order?.totalAmount ?? 3097;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -77,12 +82,12 @@ class OrderSuccessScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _buildRow('Order ID', '#PG20260727', AppColors.textDark),
+                    _buildRow('Order ID', orderId, AppColors.textDark),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: Divider(color: Color(0xFFF1F5F9)),
                     ),
-                    _buildRow('Amount paid', 'Rs. 3,097', AppColors.textDark),
+                    _buildRow('Amount paid', 'Rs. ${amountPaid.toInt()}', AppColors.textDark),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: Divider(color: Color(0xFFF1F5F9)),

@@ -14,8 +14,8 @@ class AdminLoginScreen extends StatefulWidget {
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   bool _obscurePassword = true;
   bool _keepSignedIn = true;
-  final TextEditingController _emailController = TextEditingController(text: 'admin@pgstore.com');
-  final TextEditingController _passwordController = TextEditingController(text: '••••••••');
+  final TextEditingController _emailController = TextEditingController(text: 'khushalpatel95@gmail.com');
+  final TextEditingController _passwordController = TextEditingController(text: 'Patel@801');
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +48,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    "PG's Clothing Store",
+                    "Clothing Store",
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
@@ -83,7 +83,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   children: [
                     CustomTextField(
                       label: 'Admin email',
-                      hintText: 'admin@pgstore.com',
+                      hintText: 'khushalpatel95@gmail.com',
                       prefixIcon: Icons.admin_panel_settings_outlined,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -91,7 +91,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     const SizedBox(height: 20),
                     CustomTextField(
                       label: 'Password',
-                      hintText: '••••••••',
+                      hintText: 'Patel@801',
                       prefixIcon: Icons.lock_outline,
                       controller: _passwordController,
                       obscureText: _obscurePassword,

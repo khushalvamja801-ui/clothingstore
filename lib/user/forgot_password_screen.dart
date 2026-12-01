@@ -8,7 +8,7 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController emailController = TextEditingController(text: 'keval@example.com');
+    final TextEditingController emailController = TextEditingController(text: 'khushalvamja95@gmail.com');
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -110,7 +110,7 @@ class ForgotPasswordScreen extends StatelessWidget {
               // Email Address
               CustomTextField(
                 label: 'Email address',
-                hintText: 'keval@example.com',
+                hintText: 'khushalvamja95@gmail.com',
                 prefixIcon: Icons.mail_outline,
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
